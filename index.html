@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827"><meta name="description" content="แอปบันทึกเวลาทำงานและคำนวณรายได้รายเดือน">
+<link rel="manifest" href="manifest.json">
+<title>MY SALARY | คำนวณรายได้</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d30;--panel2:#1a2940;--text:#eef4ff;--muted:#9aabc4;--accent:#54d6a0;--blue:#7ab8ff;--line:#293951;--danger:#ff8c8c}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#0b1220,#111e31 60%,#0b1220);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;padding:0 0 90px}
+header{padding:25px 18px 18px;position:sticky;top:0;background:#0b1220ed;backdrop-filter:blur(12px);z-index:3;border-bottom:1px solid var(--line)}
+.brand{font-size:12px;letter-spacing:2px;color:var(--accent);font-weight:800}.top{display:flex;align-items:center;justify-content:space-between}.month{margin-top:12px;display:flex;gap:8px;align-items:center}.month input{max-width:170px}
+main{max-width:760px;margin:auto;padding:16px}.hero{background:linear-gradient(135deg,#183b3a,#17324d);border:1px solid #32635e;border-radius:22px;padding:20px;margin-bottom:14px}.muted{color:var(--muted);font-size:13px}.total{font-size:34px;font-weight:850;margin:4px 0 14px;letter-spacing:-1px}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.stat,.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:14px}.stat b{display:block;font-size:20px;margin-top:5px}.tabs{display:flex;gap:8px;overflow:auto;margin:16px 0}.tab,button{border:0;border-radius:12px;padding:11px 15px;font-weight:750;cursor:pointer}.tab{background:var(--panel);color:var(--muted);white-space:nowrap}.tab.active,button.primary{background:var(--accent);color:#062318}.tabpage{display:none}.tabpage.active{display:block}.card{margin-bottom:13px}.card h2{font-size:17px;margin:0 0 13px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.field{display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}label{font-size:12px;color:var(--muted)}input,select{width:100%;padding:12px;background:#0c1626;color:var(--text);border:1px solid #354861;border-radius:10px;font:inherit;min-width:0}input:focus,select:focus{outline:2px solid #54d6a080;border-color:var(--accent)}.checks{display:flex;gap:14px;flex-wrap:wrap}.checks label{display:flex;align-items:center;gap:6px}.checks input{width:auto}button{background:var(--panel2);color:var(--text)}button.primary{width:100%;margin-top:12px}button.small{padding:7px 10px;font-size:12px}.row{display:flex;justify-content:space-between;align-items:center;gap:8px}.record{border-top:1px solid var(--line);padding:12px 0}.record:first-child{border-top:0}.amount{font-weight:800;color:var(--accent)}.empty{color:var(--muted);text-align:center;padding:24px}.summaryline{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.summaryline:last-child{border:0}.danger{color:var(--danger)}.hint{font-size:12px;color:var(--muted);line-height:1.5}.foot{font-size:11px;color:var(--muted);text-align:center;padding:15px}
+@media(min-width:600px){.stats{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="top"><div><div class="brand">MY SALARY</div><div style="font-size:20px;font-weight:800">บันทึกเวลาทำงาน</div></div><span>💼</span></div>
+<div class="month"><label for="monthPick">สรุปเดือน</label><input id="monthPick" type="month"></div></header>
+<main>
+<section class="hero"><div class="muted">รายได้สุทธิของเดือนที่เลือก</div><div class="total" id="netTotal">฿0.00</div><div class="stats">
+<div class="stat"><span class="muted">วันธรรมดา</span><b id="normalDays">0 วัน</b></div>
+<div class="stat"><span class="muted">วันหยุด</span><b id="holidayDays">0 วัน</b></div>
+<div class="stat"><span class="muted">ชั่วโมงทำงาน</span><b id="workHours">0 ชม.</b></div>
+<div class="stat"><span class="muted">รายได้รวม</span><b id="grossTotal">฿0</b></div>
+</div></section>
+<nav class="tabs"><button class="tab active" data-tab="entry">＋ บันทึกงาน</button><button class="tab" data-tab="records">รายการย้อนหลัง</button><button class="tab" data-tab="summary">สรุปรายเดือน</button><button class="tab" data-tab="settings">ตั้งค่า</button></nav>
+<section id="entry" class="tabpage active">
+<div class="card"><h2>บันทึกการทำงาน</h2><div class="grid">
+<div class="field"><label>วันที่</label><input id="date" type="date"></div>
+<div class="field"><label>รูปแบบค่าแรง</label><select id="payType"><option value="daily">รายวัน</option><option value="monthly">เงินเดือน</option></select></div>
+<div class="field"><label>ประเภทวัน</label><select id="dayType"><option value="normal">วันธรรมดา</option><option value="holiday">วันหยุด</option></select></div>
+<div class="field"><label>ชั่วโมงทำงาน</label><input id="hours" type="number" min="0" step=".5" value="8"></div>
+<div class="field"><label>ค่าแรงรายวัน (บาท)</label><input id="dailyRate" type="number" min="0" step="0.01"></div>
+<div class="field"><label>เงินเดือนประจำ (บาท/เดือน)</label><input id="monthlySalary" type="number" min="0" step="0.01" placeholder="กรอกเมื่อเลือกเงินเดือน"></div>
+<div class="field"><label>ตัวคูณวันหยุด</label><input id="holidayMultiplier" type="number" min="0" step=".1"></div>
+<div class="field"><label>OT 1 (ชั่วโมง)</label><input id="ot1" type="number" min="0" step=".5" value="0"></div>
+<div class="field"><label>OT 1.5 (ชั่วโมง)</label><input id="ot15" type="number" min="0" step=".5" value="0"></div>
+<div class="field"><label>OT 2 (ชั่วโมง)</label><input id="ot2" type="number" min="0" step=".5" value="0"></div>
+<div class="field"><label>OT 3 (ชั่วโมง)</label><input id="ot3" type="number" min="0" step=".5" value="0"></div>
+<div class="field"><label>ค่าข้าว (บาท)</label><input id="meal" type="number" min="0" step=".01" value="0"></div>
+<div class="field"><label>ค่าข้าว OT (บาท)</label><input id="otMeal" type="number" min="0" step=".01" value="0"></div>
+<div class="field"><label>ค่ากะ (บาท)</label><input id="shift" type="number" min="0" step=".01" value="0"></div>
+<div class="field"><label>เบี้ยขยัน/โบนัส (บาท)</label><input id="bonus" type="number" min="0" step=".01" value="0"></div>
+<div class="field"><label>รายการหัก (บาท)</label><input id="deduction" type="number" min="0" step=".01" value="0"></div>
+<div class="field full"><label>หมายเหตุ</label><input id="note" type="text" placeholder="เช่น กะกลางคืน / ลาหยุด"></div>
+</div><button class="primary" id="saveBtn">บันทึกรายการ</button><p class="hint">ระบบคำนวณจากข้อมูลที่กรอกและบันทึกไว้ในอุปกรณ์นี้ ไม่ส่งข้อมูลขึ้นเซิร์ฟเวอร์</p></div>
+</section>
+<section id="records" class="tabpage"><div class="card"><div class="row"><h2>รายการของเดือน</h2><button class="small" id="exportBtn">ส่งออก CSV</button></div><div id="recordList"></div></div></section>
+<section id="summary" class="tabpage"><div class="card"><h2>สรุปรายได้ประจำเดือน</h2><div id="summaryList"></div></div><div class="card"><h2>ยอดรวม</h2><div class="summaryline"><span>รายได้รวม</span><b id="sumGross">฿0.00</b></div><div class="summaryline"><span>รายการหัก</span><b id="sumDeduct">฿0.00</b></div><div class="summaryline"><span>เงินสุทธิ</span><b class="amount" id="sumNet">฿0.00</b></div></div></section>
+<section id="settings" class="tabpage"><div class="card"><h2>ตั้งค่าอัตราค่าแรง</h2><div class="grid">
+<div class="field"><label>ค่าแรงรายวันเริ่มต้น</label><input id="sDaily" type="number" min="0"></div>
+<div class="field"><label>เงินเดือนประจำเริ่มต้น</label><input id="sMonthly" type="number" min="0"></div>
+<div class="field"><label>ชั่วโมงปกติต่อวัน</label><input id="sHours" type="number" min="1" step=".5"></div>
+<div class="field"><label>ตัวคูณวันหยุด</label><input id="sHoliday" type="number" min="0" step=".1"></div>
+<div class="field"><label>ตัวคูณ OT 1</label><input id="sOt1" type="number" min="0" step=".1"></div>
+<div class="field"><label>ตัวคูณ OT 1.5</label><input id="sOt15" type="number" min="0" step=".1"></div>
+<div class="field"><label>ตัวคูณ OT 2</label><input id="sOt2" type="number" min="0" step=".1"></div>
+<div class="field"><label>ตัวคูณ OT 3</label><input id="sOt3" type="number" min="0" step=".1"></div>
+</div><button class="primary" id="saveSettings">บันทึกการตั้งค่า</button><p class="hint">อัตราเริ่มต้น: รายวัน 410 บาท, 8 ชั่วโมง, OT 1 / 1.5 / 2 / 3 เท่า และวันหยุด 2 เท่า (แก้ไขได้) ตรวจสอบอัตราจริงตามข้อกำหนดบริษัทก่อนใช้งาน</p></div>
+<div class="card"><h2>ข้อมูลและความเป็นส่วนตัว</h2><p class="hint">ข้อมูลถูกเก็บไว้ใน Local Storage ของเบราว์เซอร์บนเครื่องนี้ หากล้างข้อมูลเว็บไซต์หรือเปลี่ยนอุปกรณ์ ข้อมูลอาจหาย ควรส่งออก CSV สำรองเป็นระยะ</p><button id="clearBtn" class="small danger">ลบข้อมูลทั้งหมด</button></div></section>
+<div class="foot">MY SALARY • รุ่นเริ่มต้น 1.0</div>
+</main>
+<script src="app.js"></script>
+</body></html>
